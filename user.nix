@@ -19,6 +19,6 @@
   config.myUser = {
     gitName = "Tom August";
     gitEmail = "tomaugust2001@proton.me";
-    configPath = "~/nixos-config";
+    configPath = "/home/nixos/NixOS-Config";
   };
 }
