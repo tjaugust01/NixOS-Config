@@ -15,6 +15,16 @@
   environment.systemPackages = with pkgs; [
     eza
     fzf
+    fd        # Schnelle Alternative zu `find` (u. a. für Terminal & Neovim-Picker)
+    ripgrep   # Extrem schnelle Volltextsuche (`rg`, u. a. für Neovim Live-Grep)
+    lazygit   # Terminal-Git-UI (auch in Neovim über <Leader>gg genutzt)
     zsh-you-should-use
   ];
-}	
+
+  # Antigravity CLI (`agy`) für Shell, TMUX und Neovim verfügbar machen
+  environment.extraInit = ''
+    if [ -d "$HOME/.gemini/bin" ]; then
+      export PATH="$HOME/.gemini/bin:$PATH"
+    fi
+  '';
+}
