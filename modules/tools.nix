@@ -8,6 +8,7 @@
     "bat"
     "starship"
     "zoxide"
+    "direnv"	
   ] (_: { enable = true; });
 
   # CLI-Pakete & Helfer
