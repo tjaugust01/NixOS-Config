@@ -1,6 +1,39 @@
 { pkgs, ... }:
 
+let
+  devCmd = pkgs.writeShellScriptBin "dev" ''
+    set -euo pipefail
+
+    target_dir="''${1:-$PWD}"
+    if [ ! -d "$target_dir" ]; then
+      echo "Verzeichnis existiert nicht: $target_dir" >&2
+      exit 1
+    fi
+
+    target_dir="$(cd "$target_dir" && pwd)"
+    session="$(basename "$target_dir" | tr '.:/ ' '----')"
+    if [ -z "$session" ] || [ "$session" = "-" ]; then
+      session="dev"
+    fi
+
+    tmux_bin="${pkgs.tmux}/bin/tmux"
+
+    if ! "$tmux_bin" has-session -t "=$session" 2>/dev/null; then
+      editor_pane="$("$tmux_bin" new-session -d -P -F '#{pane_id}' -s "$session" -c "$target_dir" -n "nvim")"
+      "$tmux_bin" send-keys -t "$editor_pane" "nvim" C-m
+      "$tmux_bin" new-window -d -t "=$session:" -c "$target_dir" -n "term"
+    fi
+
+    if [ -n "''${TMUX:-}" ]; then
+      exec "$tmux_bin" switch-client -t "=$session"
+    else
+      exec "$tmux_bin" attach-session -t "=$session"
+    fi
+  '';
+in
 {
+  environment.systemPackages = [ devCmd ];
+
   programs.tmux = {
     enable = true;
     shortcut = "a";

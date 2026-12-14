@@ -9,6 +9,7 @@ return {
       vim.diagnostic.config({
         severity_sort = true,
         underline = true,
+        update_in_insert = true,
         -- Show inline diagnostic text only on the current cursor line to save screen space
         virtual_text = {
           current_line = true,
@@ -36,8 +37,16 @@ return {
       vim.lsp.config("rust_analyzer", {
         settings = {
           ["rust-analyzer"] = {
-            cargo = { allFeatures = true },
-            check = { command = "clippy" },
+            cargo = {
+              targetDir = true,
+            },
+            check = {
+              command = "check",
+              workspace = false,
+            },
+            diagnostics = {
+              experimental = { enable = true },
+            },
             inlayHints = {
               chainingHints = { enable = true },
               parameterHints = { enable = true },

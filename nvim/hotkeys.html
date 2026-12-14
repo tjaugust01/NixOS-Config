@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neovim & TMUX Hotkeys</title>
+  <script src="hotkeys-data.js"></script>
+  <style>
+    :root {
+      --bg: #11111b;
+      --surface: #181825;
+      --card: #1b1b29;
+      --hover: #242436;
+      --border: #2a2b3d;
+      --border-strong: #3b3d54;
+      --text: #cdd6f4;
+      --sub: #9399b2;
+      --muted: #6c7086;
+      --kbd-bg: #262738;
+      --mauve: #cba6f7;
+      --blue: #89b4fa;
+      --peach: #fab387;
+      --green: #a6e3a1;
+      --sky: #89dceb;
+      --yellow: #f9e2af;
+      --red: #f38ba8;
+      --teal: #94e2d5;
+      --lavender: #b4befe;
+      --mono: "IntoneMono Nerd Font", "Intel One Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body.light {
+      --bg: #f4f5f8;
+      --surface: #eceef3;
+      --card: #ffffff;
+      --hover: #f2f4f9;
+      --border: #dcdfe8;
+      --border-strong: #bcc1d0;
+      --text: #383a4f;
+      --sub: #666a82;
+      --muted: #8c90a8;
+      --kbd-bg: #eef0f6;
+      --mauve: #8839ef;
+      --blue: #1e66f5;
+      --peach: #fe640b;
+      --green: #40a02b;
+      --sky: #04a5e5;
+      --yellow: #df8e1d;
+      --red: #d20f39;
+      --teal: #179299;
+      --lavender: #7287fd;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      line-height: 1.4;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Single clean sticky bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+      margin-right: 4px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--mauve);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid color-mix(in srgb, var(--mauve) 35%, transparent);
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 200px;
+      max-width: 320px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 5px 26px 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .search-box input:focus { border-color: var(--blue); }
+
+    .search-box .slash {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    select, button {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+    }
+
+    select:hover, button:hover { border-color: var(--border-strong); background: var(--hover); }
+    button.active {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: color-mix(in srgb, var(--blue) 14%, var(--card));
+    }
+    button.primary {
+      border-color: var(--green);
+      color: var(--green);
+      background: color-mix(in srgb, var(--green) 14%, var(--card));
+    }
+
+    .spacer { flex: 1 1 auto; }
+
+    .count {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .edit-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 12px;
+      background: color-mix(in srgb, var(--yellow) 10%, var(--surface));
+      border-bottom: 1px solid color-mix(in srgb, var(--yellow) 35%, transparent);
+      font-size: 11.5px;
+    }
+
+    body.editing .edit-bar { display: flex; }
+
+    /* Balanced multi-column grid */
+    .grid {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 14px 16px 32px;
+      columns: 3 380px;
+      column-gap: 14px;
+    }
+
+    .section {
+      break-inside: avoid;
+      margin-bottom: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent, var(--blue));
+      flex-shrink: 0;
+    }
+
+    .section-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .rows {
+      list-style: none;
+      margin: 0;
+      padding: 3px 0;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: minmax(112px, auto) 1fr;
+      gap: 3px 12px;
+      align-items: baseline;
+      padding: 6px 12px;
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+    }
+
+    .row:last-child { border-bottom: none; }
+    .row:hover { background: var(--hover); }
+
+    .keys {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .seq {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .sep {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 0 2px;
+    }
+
+    kbd {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--kbd-bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+
+    kbd.k-leader {
+      color: var(--mauve);
+      border-color: color-mix(in srgb, var(--mauve) 45%, var(--border));
+      background: color-mix(in srgb, var(--mauve) 12%, var(--kbd-bg));
+    }
+
+    kbd.k-mod {
+      color: var(--blue);
+      border-color: color-mix(in srgb, var(--blue) 40%, var(--border));
+    }
+
+    kbd.k-tmux {
+      color: var(--teal);
+      border-color: color-mix(in srgb, var(--teal) 45%, var(--border));
+    }
+
+    .info { min-width: 0; }
+
+    .line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .act {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .star {
+      color: var(--yellow);
+      font-size: 11px;
+      margin-right: 4px;
+    }
+
+    .m-tags {
+      display: inline-flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .m-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .desc {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--sub);
+      line-height: 1.35;
+    }
+
+    body.ultra .desc { display: none; }
+
+    .row-actions {
+      display: none;
+      gap: 4px;
+      margin-top: 3px;
+    }
+
+    body.editing .row-actions { display: flex; }
+
+    .mini { font-size: 10.5px; padding: 1px 6px; }
+
+    .add-wrap {
+      display: none;
+      padding: 5px 9px;
+      border-top: 1px dashed var(--border);
+      background: var(--surface);
+    }
+
+    body.editing .add-wrap { display: block; }
+
+    .empty {
+      column-span: all;
+      text-align: center;
+      padding: 32px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    dialog {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 16px;
+      width: min(440px, 92vw);
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+
+    .form { display: grid; gap: 8px; margin-top: 10px; }
+    .form label { display: grid; gap: 3px; font-size: 11.5px; color: var(--sub); }
+    .form input {
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .dlg-btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 12px; }
+
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--green);
+      color: var(--green);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media print {
+      body { background: #fff !important; color: #111 !important; font-size: 10.5px; }
+      .topbar, .edit-bar, .row-actions, .add-wrap { display: none !important; }
+      .grid { padding: 0; columns: 4 170px; column-gap: 8px; }
+      .section { margin-bottom: 8px; border-color: #ccc; }
+      .row { padding: 2px 6px; }
+      @page { size: A4 landscape; margin: 8mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="brand">
+      <span id="sheet-title">Nvim &amp; TMUX</span>
+      <span class="brand-tag">Space = Leader</span>
+    </span>
+
+    <div class="search-box">
+      <input id="search" type="search" placeholder="Suchen…" autocomplete="off" />
+      <span class="slash">/</span>
+    </div>
+
+    <select id="cat-select" title="Kategorie filtern"></select>
+    <select id="mode-select" title="Modus filtern"></select>
+
+    <button id="btn-pinned" title="Nur wichtigste Hotkeys">★ Top</button>
+    <button id="btn-ultra" title="Beschreibungen aus-/einblenden">Ultra</button>
+    <button id="btn-theme" title="Hell / Dunkel">☀/☾</button>
+    <button id="btn-edit" title="Bearbeiten & hotkeys-data.js exportieren">✎</button>
+    <button id="btn-print" title="Drucken / PDF">⎙</button>
+
+    <span class="spacer"></span>
+    <span class="count" id="stats-count"></span>
+  </div>
+
+  <div class="edit-bar">
+    <span><strong>Bearbeiten:</strong> Änderungen lokal aktiv · zum Übernehmen <code>nvim/hotkeys-data.js</code> ersetzen.</span>
+    <span style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button class="primary" id="btn-download-js">⬇ hotkeys-data.js</button>
+      <button id="btn-copy-js">📋 Kopieren</button>
+      <button id="btn-reset-data">↺ Reset</button>
+    </span>
+  </div>
+
+  <main id="grid" class="grid"></main>
+
+  <dialog id="item-dialog">
+    <strong id="dialog-title">Hotkey bearbeiten</strong>
+    <form method="dialog" class="form" id="item-form">
+      <label>Tasten (<code>|</code> = Alternative, Leerzeichen = Sequenz, z. B. <code>Space f g</code>)
+        <input id="f-keys" required />
+      </label>
+      <label>Aktion <input id="f-action" required /></label>
+      <label>Beschreibung <input id="f-desc" required /></label>
+      <label>Modi (kommagetrennt) <input id="f-modes" value="Normal" required /></label>
+      <label style="display:flex; align-items:center; gap:6px; flex-direction:row;">
+        <input id="f-pinned" type="checkbox" style="width:auto;" /> Als Top (★) markieren
+      </label>
+      <div class="dlg-btns">
+        <button type="button" id="btn-cancel-dialog">Abbrechen</button>
+        <button type="submit" class="primary">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "nixos_nvim_hotkeys_override_v1";
+    const MODES = ["Alle", "Normal", "Insert", "Visual", "Terminal", "TMUX"];
+    const MODE_SHORT = { Normal: "N", Insert: "I", Visual: "V", Terminal: "T", TMUX: "TMUX" };
+
+    const clone = (o) => JSON.parse(JSON.stringify(o));
+    const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (_) {}
+      return clone(window.HOTKEY_CHEATSHEET);
+    }
+
+    let data = loadData();
+    const state = { query: "", mode: "Alle", category: "all", pinnedOnly: false, editing: false };
+    let editTarget = null;
+
+    const elGrid = document.getElementById("grid");
+    const elSearch = document.getElementById("search");
+    const elCat = document.getElementById("cat-select");
+    const elMode = document.getElementById("mode-select");
+    const elStats = document.getElementById("stats-count");
+    const elDialog = document.getElementById("item-dialog");
+    const elToast = document.getElementById("toast");
+
+    function toast(msg) {
+      elToast.textContent = msg;
+      elToast.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => elToast.classList.remove("show"), 1800);
+    }
+
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+    }
+
+    function kbdClass(tok) {
+      if (tok === "Space") return "k-leader";
+      if (tok.startsWith("Strg+a")) return "k-tmux";
+      if (tok.startsWith("Strg+") || tok.startsWith("Alt+") || tok.startsWith("Shift+")) return "k-mod";
+      return "";
+    }
+
+    function renderKeys(alts) {
+      return (alts || [])
+        .map((seq) => `<span class="seq">${seq.map((k) => `<kbd class="${kbdClass(k)}">${esc(k)}</kbd>`).join("")}</span>`)
+        .join(`<span class="sep">/</span>`);
+    }
+
+    function initSelects() {
+      elMode.innerHTML = MODES.map((m) => `<option value="${m}">${m === "Alle" ? "Alle Modi" : m}</option>`).join("");
+      elCat.innerHTML =
+        `<option value="all">Alle Kategorien</option>` +
+        data.groups.map((g) => `<option value="${g.id}">${esc(g.title)}</option>`).join("");
+      elMode.value = state.mode;
+      elCat.value = state.category;
+    }
+
+    function matches(item, group) {
+      if (state.category !== "all" && group.id !== state.category) return false;
+      if (state.pinnedOnly && !item.pinned) return false;
+      if (state.mode !== "Alle" && !(item.modes || []).includes(state.mode)) return false;
+      if (state.query) {
+        const q = state.query.toLowerCase();
+        const hay = [group.title, item.action, item.desc, (item.modes || []).join(" "), (item.keys || []).flat().join(" ")].join(" ").toLowerCase();
+        return hay.includes(q);
+      }
+      return true;
+    }
+
+    function render() {
+      let vis = 0, all = 0;
+      const cards = [];
+
+      data.groups.forEach((group, gIdx) => {
+        all += group.items.length;
+        const items = group.items.map((item, iIdx) => ({ item, iIdx })).filter(({ item }) => matches(item, group));
+        if (!items.length && !(state.editing && (state.category === "all" || state.category === group.id))) return;
+        vis += items.length;
+
+        const rows = items.map(({ item, iIdx }) => {
+          // Only show mode tags when non-Normal to keep visual noise minimal
+          const extraModes = (item.modes || []).filter((m) => m !== "Normal");
+          const tags = extraModes.map((m) => `<span class="m-tag" title="${esc(m)}">${esc(MODE_SHORT[m] || m)}</span>`).join("");
+          const star = item.pinned ? `<span class="star" title="Top">★</span>` : "";
+          return `
+            <li class="row" title="${esc(item.desc)}">
+              <div class="keys">${renderKeys(item.keys)}</div>
+              <div class="info">
+                <div class="line">
+                  <span class="act">${star}${esc(item.action)}</span>
+                  ${tags ? `<span class="m-tags">${tags}</span>` : ""}
+                </div>
+                <p class="desc">${esc(item.desc)}</p>
+                <div class="row-actions">
+                  <button class="mini" data-edit="${gIdx}:${iIdx}">✎</button>
+                  <button class="mini" data-del="${gIdx}:${iIdx}">✕</button>
+                </div>
+              </div>
+            </li>`;
+        }).join("");
+
+        cards.push(`
+          <section class="section" style="--accent: var(--${group.accent || "blue"});">
+            <div class="section-head">
+              <h2 class="section-title"><span class="dot"></span>${esc(group.title)}</h2>
+              <span class="section-badge">${esc(group.badge || "")}</span>
+            </div>
+            <ul class="rows">${rows}</ul>
+            <div class="add-wrap"><button class="mini" data-add="${gIdx}">+ Hinzufügen</button></div>
+          </section>`);
+      });
+
+      elStats.textContent = `${vis}/${all}`;
+      elGrid.innerHTML = cards.length ? cards.join("") : `<div class="empty">Keine Treffer.</div>`;
+    }
+
+    const keysToInput = (k) => (k || []).map((s) => s.join(" ")).join(" | ");
+    const inputToKeys = (s) => s.split("|").map((a) => a.trim().split(/\s+/).filter(Boolean)).filter((x) => x.length);
+
+    function openDialog(gIdx, iIdx) {
+      editTarget = { gIdx, iIdx };
+      const isNew = iIdx === null;
+      const item = isNew ? { keys: [["Space", ""]], action: "", desc: "", modes: ["Normal"], pinned: false } : data.groups[gIdx].items[iIdx];
+      document.getElementById("dialog-title").textContent = isNew ? "Hotkey hinzufügen" : "Hotkey bearbeiten";
+      document.getElementById("f-keys").value = keysToInput(item.keys);
+      document.getElementById("f-action").value = item.action;
+      document.getElementById("f-desc").value = item.desc;
+      document.getElementById("f-modes").value = (item.modes || ["Normal"]).join(", ");
+      document.getElementById("f-pinned").checked = Boolean(item.pinned);
+      elDialog.showModal();
+    }
+
+    function buildExportJs() {
+      const copy = clone(data);
+      copy.meta.updated = new Date().toISOString().slice(0, 10);
+      return "// Generiert aus hotkeys.html – als nvim/hotkeys-data.js speichern\nwindow.HOTKEY_CHEATSHEET = " + JSON.stringify(copy, null, 2) + ";\n";
+    }
+
+    elSearch.addEventListener("input", (e) => { state.query = e.target.value.trim(); render(); });
+    elCat.addEventListener("change", (e) => { state.category = e.target.value; render(); });
+    elMode.addEventListener("change", (e) => { state.mode = e.target.value; render(); });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement !== elSearch && !elDialog.open) {
+        e.preventDefault(); elSearch.focus();
+      } else if (e.key === "Escape" && document.activeElement === elSearch) {
+        elSearch.value = ""; state.query = ""; elSearch.blur(); render();
+      }
+    });
+
+    elGrid.addEventListener("click", (e) => {
+      const ed = e.target.closest("[data-edit]");
+      if (ed) { const [g, i] = ed.dataset.edit.split(":").map(Number); return openDialog(g, i); }
+      const dl = e.target.closest("[data-del]");
+      if (dl) { const [g, i] = dl.dataset.del.split(":").map(Number); data.groups[g].items.splice(i, 1); persist(); render(); return toast("Gelöscht"); }
+      const ad = e.target.closest("[data-add]");
+      if (ad) openDialog(Number(ad.dataset.add), null);
+    });
+
+    document.getElementById("item-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const item = {
+        keys: inputToKeys(document.getElementById("f-keys").value),
+        action: document.getElementById("f-action").value.trim(),
+        desc: document.getElementById("f-desc").value.trim(),
+        modes: document.getElementById("f-modes").value.split(",").map((s) => s.trim()).filter(Boolean),
+        pinned: document.getElementById("f-pinned").checked,
+      };
+      if (editTarget.iIdx === null) data.groups[editTarget.gIdx].items.push(item);
+      else data.groups[editTarget.gIdx].items[editTarget.iIdx] = item;
+      persist(); elDialog.close(); render(); toast("Gespeichert");
+    });
+
+    document.getElementById("btn-cancel-dialog").addEventListener("click", () => elDialog.close());
+    document.getElementById("btn-pinned").addEventListener("click", (e) => { state.pinnedOnly = !state.pinnedOnly; e.currentTarget.classList.toggle("active", state.pinnedOnly); render(); });
+    document.getElementById("btn-ultra").addEventListener("click", (e) => { const on = document.body.classList.toggle("ultra"); e.currentTarget.classList.toggle("active", on); });
+    document.getElementById("btn-theme").addEventListener("click", () => document.body.classList.toggle("light"));
+    document.getElementById("btn-edit").addEventListener("click", (e) => { state.editing = !state.editing; document.body.classList.toggle("editing", state.editing); e.currentTarget.classList.toggle("active", state.editing); render(); });
+    document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+    document.getElementById("btn-download-js").addEventListener("click", () => {
+      const url = URL.createObjectURL(new Blob([buildExportJs()], { type: "application/javascript;charset=utf-8" }));
+      const a = Object.assign(document.createElement("a"), { href: url, download: "hotkeys-data.js" });
+      a.click(); URL.revokeObjectURL(url); toast("hotkeys-data.js gespeichert");
+    });
+
+    document.getElementById("btn-copy-js").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(buildExportJs()); toast("JS kopiert");
+    });
+
+    document.getElementById("btn-reset-data").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY); data = clone(window.HOTKEY_CHEATSHEET); initSelects(); render(); toast("Zurückgesetzt");
+    });
+
+    initSelects();
+    render();
+  </script>
+</body>
+</html>

@@ -9,9 +9,19 @@ autocmd("TextYankPost", {
   end,
 })
 
--- JetBrains-style Autosave (speichert automatisch bei InsertLeave mit 500ms Debounce sowie bei BufLeave/FocusLost)
+-- JetBrains-style Autosave (speichert automatisch bei InsertLeave/TextChanged mit 500ms Debounce sowie bei BufLeave/FocusLost)
 vim.g.auto_save = true
 local autosave_timer = nil
+
+local function stop_autosave_timer()
+  if autosave_timer then
+    if not autosave_timer:is_closing() then
+      autosave_timer:stop()
+      autosave_timer:close()
+    end
+    autosave_timer = nil
+  end
+end
 
 local function save_if_needed(buf)
   if not vim.g.auto_save then
@@ -39,23 +49,24 @@ autocmd({ "BufLeave", "FocusLost" }, {
   end,
 })
 
-autocmd("InsertLeave", {
+autocmd("InsertEnter", {
+  group = autosave_group,
+  callback = stop_autosave_timer,
+})
+
+autocmd({ "InsertLeave", "TextChanged" }, {
   group = autosave_group,
   callback = function(event)
-    if not vim.g.auto_save then
+    if not vim.g.auto_save or vim.bo[event.buf].buftype ~= "" then
       return
     end
-    if autosave_timer then
-      autosave_timer:stop()
-      autosave_timer:close()
-    end
+    stop_autosave_timer()
     local buf = event.buf
     autosave_timer = vim.uv.new_timer()
     autosave_timer:start(500, 0, vim.schedule_wrap(function()
-      if autosave_timer then
-        autosave_timer:stop()
-        autosave_timer:close()
-        autosave_timer = nil
+      stop_autosave_timer()
+      if vim.fn.mode():sub(1, 1) == "i" then
+        return
       end
       save_if_needed(buf)
     end))

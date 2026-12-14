@@ -113,4 +113,20 @@ in
     ln -sfn "${config.myUser.configPath}/nvim" "$userHome/.config/nvim"
     chown -h nixos:users "$userHome/.config/nvim"
   '';
+
+  # Lightweight local web server for the visual Neovim/TMUX hotkey cheat sheet (~1-2 MB RAM, 0% idle CPU)
+  # Accessible at http://localhost:6767 (WSL2 forwards localhost to Windows automatically)
+  systemd.services.nvim-cheatsheet = {
+    description = "Neovim & TMUX Hotkey Cheat Sheet (http://localhost:6767)";
+    after = [ "network.target" ];
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      User = "nixos";
+      Group = "users";
+      ExecStart = "${pkgs.darkhttpd}/bin/darkhttpd ${lib.escapeShellArg "${config.myUser.configPath}/nvim"} --addr 127.0.0.1 --port 6767 --index hotkeys.html --no-listing";
+      Restart = "on-failure";
+      RestartSec = "2s";
+      NoNewPrivileges = true;
+    };
+  };
 }
