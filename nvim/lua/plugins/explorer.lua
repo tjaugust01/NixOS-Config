@@ -29,6 +29,30 @@ return {
         width = 30,
         mappings = {
           ["<space>"] = "none", -- Keep Space free as <Leader>
+          ["ga"] = {
+            function(state)
+              require("config.context_menu").neotree_action("git_stage", state)
+            end,
+            desc = "Git: Stage file/folder",
+          },
+          ["gu"] = {
+            function(state)
+              require("config.context_menu").neotree_action("git_unstage", state)
+            end,
+            desc = "Git: Unstage file/folder",
+          },
+          ["gd"] = {
+            function(state)
+              require("config.context_menu").neotree_action("git_diff", state)
+            end,
+            desc = "Git: Show diff",
+          },
+          ["gr"] = {
+            function(state)
+              require("config.context_menu").neotree_action("git_revert", state)
+            end,
+            desc = "Git: Revert changes",
+          },
         },
       },
       default_component_configs = {

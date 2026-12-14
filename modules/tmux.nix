@@ -68,6 +68,21 @@ in
       # Open Antigravity (`agy`) in a dedicated fullscreen TMUX window
       bind a new-window -n "agy" -c "#{pane_current_path}" 'if command -v agy >/dev/null 2>&1; then exec agy; else exec "$HOME/.gemini/bin/agy"; fi'
 
+      # Direct prefix-free tab switching (Alt+1..9 like browser tabs)
+      bind -n M-1 select-window -t 1
+      bind -n M-2 select-window -t 2
+      bind -n M-3 select-window -t 3
+      bind -n M-4 select-window -t 4
+      bind -n M-5 select-window -t 5
+      bind -n M-6 select-window -t 6
+      bind -n M-7 select-window -t 7
+      bind -n M-8 select-window -t 8
+      bind -n M-9 select-window -t 9
+
+      # Quick Alt+Tab-like toggle between the two most recently used TMUX tabs
+      bind -n M-q last-window
+      bind C-a last-window
+
       # Catppuccin Mocha minimal single-line status bar
       set -g status-position bottom
       set -g status-style "bg=#181825,fg=#cdd6f4"

@@ -6,6 +6,11 @@ return {
   {
     "christoomey/vim-tmux-navigator",
     lazy = false,
+    init = function()
+      -- Disable plugin's built-in Vim-8 `<C-w>:` terminal mappings, which leak literal
+      -- `TmuxNavigate*` text into Neovim terminal buffers when running inside TMUX.
+      vim.g.tmux_navigator_no_mappings = 1
+    end,
     cmd = {
       "TmuxNavigateLeft",
       "TmuxNavigateDown",
@@ -13,10 +18,14 @@ return {
       "TmuxNavigateRight",
     },
     keys = {
-      { "<C-h>", "<cmd><C-U>TmuxNavigateLeft<cr>", desc = "Navigate left (Vim/TMUX)" },
-      { "<C-j>", "<cmd><C-U>TmuxNavigateDown<cr>", desc = "Navigate down (Vim/TMUX)" },
-      { "<C-k>", "<cmd><C-U>TmuxNavigateUp<cr>", desc = "Navigate up (Vim/TMUX)" },
-      { "<C-l>", "<cmd><C-U>TmuxNavigateRight<cr>", desc = "Navigate right (Vim/TMUX)" },
+      { "<C-h>", "<cmd>TmuxNavigateLeft<cr>", mode = "n", desc = "Navigate left (Vim/TMUX)" },
+      { "<C-j>", "<cmd>TmuxNavigateDown<cr>", mode = "n", desc = "Navigate down (Vim/TMUX)" },
+      { "<C-k>", "<cmd>TmuxNavigateUp<cr>", mode = "n", desc = "Navigate up (Vim/TMUX)" },
+      { "<C-l>", "<cmd>TmuxNavigateRight<cr>", mode = "n", desc = "Navigate right (Vim/TMUX)" },
+      { "<C-h>", "<C-\\><C-n><cmd>TmuxNavigateLeft<cr>", mode = "t", desc = "Navigate left from terminal (Vim/TMUX)" },
+      { "<C-j>", "<C-\\><C-n><cmd>TmuxNavigateDown<cr>", mode = "t", desc = "Navigate down from terminal (Vim/TMUX)" },
+      { "<C-k>", "<C-\\><C-n><cmd>TmuxNavigateUp<cr>", mode = "t", desc = "Navigate up from terminal (Vim/TMUX)" },
+      { "<C-l>", "<C-\\><C-n><cmd>TmuxNavigateRight<cr>", mode = "t", desc = "Navigate right from terminal (Vim/TMUX)" },
     },
   },
   {
@@ -37,14 +46,22 @@ return {
         mode = { "n", "t" },
         desc = "Toggle floating terminal",
       },
-      -- Fullscreen Antigravity (`agy`) overlay
+      -- Antigravity (`agy`) as a native editor tab/buffer (JetBrains Air style)
       {
         "<Leader>aa",
         function()
           require("config.antigravity").toggle()
         end,
+        mode = "n",
+        desc = "Toggle Antigravity (editor tab)",
+      },
+      {
+        "<M-a>",
+        function()
+          require("config.antigravity").toggle()
+        end,
         mode = { "n", "t" },
-        desc = "Toggle Antigravity (fullscreen)",
+        desc = "Toggle Antigravity (Alt+a)",
       },
       {
         "<Leader>ac",

@@ -64,7 +64,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Single clean sticky bar */
     .topbar {
       position: sticky;
       top: 0;
@@ -74,7 +73,7 @@
       align-items: center;
       gap: 8px;
       padding: 8px 16px;
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
@@ -83,31 +82,45 @@
       font-weight: 700;
       font-size: 14px;
       letter-spacing: -0.01em;
-      margin-right: 4px;
       white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
+      margin-right: 4px;
     }
 
-    .brand-tag {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--mauve);
-      padding: 2px 6px;
+    .tabs {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      padding: 4px 11px;
       border-radius: 5px;
-      border: 1px solid color-mix(in srgb, var(--mauve) 35%, transparent);
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover { color: var(--text); background: var(--hover); }
+    .tab-btn.active {
+      background: color-mix(in srgb, var(--mauve) 20%, var(--card));
+      color: var(--mauve);
     }
 
     .search-box {
       position: relative;
-      flex: 1 1 200px;
-      max-width: 320px;
+      flex: 1 1 190px;
+      max-width: 300px;
     }
 
     .search-box input {
       width: 100%;
-      padding: 5px 26px 5px 10px;
+      padding: 5px 24px 5px 10px;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--bg);
@@ -133,7 +146,7 @@
       font-family: var(--sans);
       font-size: 12px;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--card);
@@ -154,6 +167,9 @@
       background: color-mix(in srgb, var(--green) 14%, var(--card));
     }
 
+    .all-only { display: inline-flex; }
+    body.tab-essentials .all-only { display: none; }
+
     .spacer { flex: 1 1 auto; }
 
     .count {
@@ -169,20 +185,91 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      padding: 6px 12px;
+      padding: 7px 16px;
       background: color-mix(in srgb, var(--yellow) 10%, var(--surface));
       border-bottom: 1px solid color-mix(in srgb, var(--yellow) 35%, transparent);
-      font-size: 11.5px;
+      font-size: 12px;
     }
 
     body.editing .edit-bar { display: flex; }
 
-    /* Balanced multi-column grid */
-    .grid {
-      max-width: 1500px;
+    .container {
+      max-width: 1480px;
       margin: 0 auto;
       padding: 14px 16px 32px;
+    }
+
+    /* Visual HJKL Compass Banner on Essentials */
+    .hjkl-card {
+      margin-bottom: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .hjkl-body {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      padding: 10px 14px;
+    }
+
+    .hjkl-keys {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .hjkl-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .hjkl-pill kbd {
+      font-size: 13px;
+      padding: 2px 7px;
+      color: var(--green);
+      border-color: color-mix(in srgb, var(--green) 45%, var(--border));
+    }
+
+    .hjkl-arrow {
+      font-weight: 800;
+      color: var(--blue);
+      font-size: 14px;
+    }
+
+    .hjkl-combos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 12px;
+      color: var(--sub);
+    }
+
+    .hjkl-combo {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Multi-column grid */
+    .grid {
       columns: 3 380px;
+      column-gap: 14px;
+    }
+
+    body.tab-essentials .grid {
+      columns: 2 460px;
       column-gap: 14px;
     }
 
@@ -239,7 +326,7 @@
 
     .row {
       display: grid;
-      grid-template-columns: minmax(112px, auto) 1fr;
+      grid-template-columns: minmax(126px, auto) 1fr;
       gap: 3px 12px;
       align-items: baseline;
       padding: 6px 12px;
@@ -312,12 +399,6 @@
       color: var(--text);
     }
 
-    .star {
-      color: var(--yellow);
-      font-size: 11px;
-      margin-right: 4px;
-    }
-
     .m-tags {
       display: inline-flex;
       gap: 4px;
@@ -345,16 +426,16 @@
     .row-actions {
       display: none;
       gap: 4px;
-      margin-top: 3px;
+      margin-top: 4px;
     }
 
     body.editing .row-actions { display: flex; }
 
-    .mini { font-size: 10.5px; padding: 1px 6px; }
+    .mini { font-size: 11px; padding: 2px 7px; }
 
     .add-wrap {
       display: none;
-      padding: 5px 9px;
+      padding: 6px 12px;
       border-top: 1px dashed var(--border);
       background: var(--surface);
     }
@@ -364,10 +445,10 @@
     .empty {
       column-span: all;
       text-align: center;
-      padding: 32px;
+      padding: 36px;
       color: var(--muted);
       border: 1px dashed var(--border);
-      border-radius: 8px;
+      border-radius: 9px;
     }
 
     dialog {
@@ -375,32 +456,32 @@
       color: var(--text);
       border: 1px solid var(--border-strong);
       border-radius: 10px;
-      padding: 16px;
-      width: min(440px, 92vw);
+      padding: 18px;
+      width: min(460px, 92vw);
     }
 
     dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
 
-    .form { display: grid; gap: 8px; margin-top: 10px; }
-    .form label { display: grid; gap: 3px; font-size: 11.5px; color: var(--sub); }
+    .form { display: grid; gap: 9px; margin-top: 12px; }
+    .form label { display: grid; gap: 3px; font-size: 12px; color: var(--sub); }
     .form input {
-      padding: 6px 8px;
+      padding: 7px 9px;
       border-radius: 6px;
       border: 1px solid var(--border-strong);
       background: var(--bg);
       color: var(--text);
-      font-size: 12px;
+      font-size: 12.5px;
     }
 
-    .dlg-btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 12px; }
+    .dlg-btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; }
 
     .toast {
       position: fixed;
-      bottom: 14px;
-      right: 14px;
-      padding: 6px 11px;
+      bottom: 16px;
+      right: 16px;
+      padding: 7px 12px;
       border-radius: 7px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       background: var(--card);
       border: 1px solid var(--green);
@@ -413,32 +494,34 @@
     .toast.show { opacity: 1; }
 
     @media print {
-      body { background: #fff !important; color: #111 !important; font-size: 10.5px; }
+      body { background: #fff !important; color: #111 !important; font-size: 11px; }
       .topbar, .edit-bar, .row-actions, .add-wrap { display: none !important; }
-      .grid { padding: 0; columns: 4 170px; column-gap: 8px; }
-      .section { margin-bottom: 8px; border-color: #ccc; }
-      .row { padding: 2px 6px; }
-      @page { size: A4 landscape; margin: 8mm; }
+      .container { padding: 0; max-width: none; }
+      .grid { columns: 2 300px !important; column-gap: 10px; }
+      .section, .hjkl-card { margin-bottom: 10px; border-color: #ccc; }
+      .row { padding: 3px 8px; }
+      @page { size: A4 landscape; margin: 9mm; }
     }
   </style>
 </head>
-<body>
+<body class="tab-essentials">
   <div class="topbar">
-    <span class="brand">
-      <span id="sheet-title">Nvim &amp; TMUX</span>
-      <span class="brand-tag">Space = Leader</span>
-    </span>
+    <span class="brand" id="sheet-title">Nvim &amp; TMUX</span>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="essentials" role="tab">★ Essentials</button>
+      <button class="tab-btn" data-tab="all" role="tab">Alle Hotkeys</button>
+    </div>
 
     <div class="search-box">
       <input id="search" type="search" placeholder="Suchen…" autocomplete="off" />
       <span class="slash">/</span>
     </div>
 
-    <select id="cat-select" title="Kategorie filtern"></select>
-    <select id="mode-select" title="Modus filtern"></select>
+    <select id="cat-select" class="all-only" title="Kategorie filtern"></select>
+    <select id="mode-select" class="all-only" title="Modus filtern"></select>
 
-    <button id="btn-pinned" title="Nur wichtigste Hotkeys">★ Top</button>
-    <button id="btn-ultra" title="Beschreibungen aus-/einblenden">Ultra</button>
+    <button id="btn-ultra" title="Beschreibungen aus-/einblenden">Kompakt</button>
     <button id="btn-theme" title="Hell / Dunkel">☀/☾</button>
     <button id="btn-edit" title="Bearbeiten & hotkeys-data.js exportieren">✎</button>
     <button id="btn-print" title="Drucken / PDF">⎙</button>
@@ -456,7 +539,10 @@
     </span>
   </div>
 
-  <main id="grid" class="grid"></main>
+  <div class="container">
+    <section id="hjkl-wrap"></section>
+    <main id="grid" class="grid"></main>
+  </div>
 
   <dialog id="item-dialog">
     <strong id="dialog-title">Hotkey bearbeiten</strong>
@@ -467,9 +553,6 @@
       <label>Aktion <input id="f-action" required /></label>
       <label>Beschreibung <input id="f-desc" required /></label>
       <label>Modi (kommagetrennt) <input id="f-modes" value="Normal" required /></label>
-      <label style="display:flex; align-items:center; gap:6px; flex-direction:row;">
-        <input id="f-pinned" type="checkbox" style="width:auto;" /> Als Top (★) markieren
-      </label>
       <div class="dlg-btns">
         <button type="button" id="btn-cancel-dialog">Abbrechen</button>
         <button type="submit" class="primary">Speichern</button>
@@ -480,7 +563,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "nixos_nvim_hotkeys_override_v1";
+    const STORAGE_KEY = "nixos_nvim_hotkeys_override_v2";
     const MODES = ["Alle", "Normal", "Insert", "Visual", "Terminal", "TMUX"];
     const MODE_SHORT = { Normal: "N", Insert: "I", Visual: "V", Terminal: "T", TMUX: "TMUX" };
 
@@ -496,10 +579,11 @@
     }
 
     let data = loadData();
-    const state = { query: "", mode: "Alle", category: "all", pinnedOnly: false, editing: false };
+    const state = { tab: "essentials", query: "", mode: "Alle", category: "all", editing: false };
     let editTarget = null;
 
     const elGrid = document.getElementById("grid");
+    const elHjkl = document.getElementById("hjkl-wrap");
     const elSearch = document.getElementById("search");
     const elCat = document.getElementById("cat-select");
     const elMode = document.getElementById("mode-select");
@@ -531,6 +615,10 @@
         .join(`<span class="sep">/</span>`);
     }
 
+    function activeListKey() {
+      return state.tab === "essentials" ? "essentials" : "groups";
+    }
+
     function initSelects() {
       elMode.innerHTML = MODES.map((m) => `<option value="${m}">${m === "Alle" ? "Alle Modi" : m}</option>`).join("");
       elCat.innerHTML =
@@ -540,10 +628,36 @@
       elCat.value = state.category;
     }
 
+    function renderHjklGuide() {
+      if (state.tab !== "essentials" || state.query || !data.hjklGuide) {
+        elHjkl.innerHTML = "";
+        return;
+      }
+      const keysHtml = data.hjklGuide.keys
+        .map((k) => `<span class="hjkl-pill"><kbd>${esc(k.key)}</kbd><span class="hjkl-arrow">${esc(k.arrow)}</span><span>${esc(k.label)}</span></span>`)
+        .join("");
+      const combosHtml = data.hjklGuide.combos
+        .map((c) => `<span class="hjkl-combo">${renderKeys(c.keys)}<span>${esc(c.desc)}</span></span>`)
+        .join("");
+
+      elHjkl.innerHTML = `
+        <div class="hjkl-card">
+          <div class="section-head">
+            <h2 class="section-title"><span class="dot" style="--accent: var(--green);"></span>Was ist h / j / k / l?</h2>
+            <span class="section-badge">Bewegung &amp; Richtungen (Pfeiltasten gehen auch!)</span>
+          </div>
+          <div class="hjkl-body">
+            <div class="hjkl-keys">${keysHtml}</div>
+            <div class="hjkl-combos">${combosHtml}</div>
+          </div>
+        </div>`;
+    }
+
     function matches(item, group) {
-      if (state.category !== "all" && group.id !== state.category) return false;
-      if (state.pinnedOnly && !item.pinned) return false;
-      if (state.mode !== "Alle" && !(item.modes || []).includes(state.mode)) return false;
+      if (state.tab === "all") {
+        if (state.category !== "all" && group.id !== state.category) return false;
+        if (state.mode !== "Alle" && !(item.modes || []).includes(state.mode)) return false;
+      }
       if (state.query) {
         const q = state.query.toLowerCase();
         const hay = [group.title, item.action, item.desc, (item.modes || []).join(" "), (item.keys || []).flat().join(" ")].join(" ").toLowerCase();
@@ -553,32 +667,37 @@
     }
 
     function render() {
+      document.body.classList.toggle("tab-essentials", state.tab === "essentials");
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+
+      renderHjklGuide();
+
+      const listKey = activeListKey();
+      const groups = data[listKey] || [];
       let vis = 0, all = 0;
       const cards = [];
 
-      data.groups.forEach((group, gIdx) => {
+      groups.forEach((group, gIdx) => {
         all += group.items.length;
         const items = group.items.map((item, iIdx) => ({ item, iIdx })).filter(({ item }) => matches(item, group));
-        if (!items.length && !(state.editing && (state.category === "all" || state.category === group.id))) return;
+        if (!items.length && !(state.editing && (state.tab === "essentials" || state.category === "all" || state.category === group.id))) return;
         vis += items.length;
 
         const rows = items.map(({ item, iIdx }) => {
-          // Only show mode tags when non-Normal to keep visual noise minimal
           const extraModes = (item.modes || []).filter((m) => m !== "Normal");
           const tags = extraModes.map((m) => `<span class="m-tag" title="${esc(m)}">${esc(MODE_SHORT[m] || m)}</span>`).join("");
-          const star = item.pinned ? `<span class="star" title="Top">★</span>` : "";
           return `
             <li class="row" title="${esc(item.desc)}">
               <div class="keys">${renderKeys(item.keys)}</div>
               <div class="info">
                 <div class="line">
-                  <span class="act">${star}${esc(item.action)}</span>
+                  <span class="act">${esc(item.action)}</span>
                   ${tags ? `<span class="m-tags">${tags}</span>` : ""}
                 </div>
                 <p class="desc">${esc(item.desc)}</p>
                 <div class="row-actions">
-                  <button class="mini" data-edit="${gIdx}:${iIdx}">✎</button>
-                  <button class="mini" data-del="${gIdx}:${iIdx}">✕</button>
+                  <button class="mini" data-edit="${listKey}:${gIdx}:${iIdx}">✎</button>
+                  <button class="mini" data-del="${listKey}:${gIdx}:${iIdx}">✕</button>
                 </div>
               </div>
             </li>`;
@@ -591,27 +710,26 @@
               <span class="section-badge">${esc(group.badge || "")}</span>
             </div>
             <ul class="rows">${rows}</ul>
-            <div class="add-wrap"><button class="mini" data-add="${gIdx}">+ Hinzufügen</button></div>
+            <div class="add-wrap"><button class="mini" data-add="${listKey}:${gIdx}">+ Hinzufügen</button></div>
           </section>`);
       });
 
       elStats.textContent = `${vis}/${all}`;
-      elGrid.innerHTML = cards.length ? cards.join("") : `<div class="empty">Keine Treffer.</div>`;
+      elGrid.innerHTML = cards.length ? cards.join("") : `<div class="empty">Keine Treffer im Tab „${state.tab === "essentials" ? "Essentials" : "Alle Hotkeys"}“.</div>`;
     }
 
     const keysToInput = (k) => (k || []).map((s) => s.join(" ")).join(" | ");
     const inputToKeys = (s) => s.split("|").map((a) => a.trim().split(/\s+/).filter(Boolean)).filter((x) => x.length);
 
-    function openDialog(gIdx, iIdx) {
-      editTarget = { gIdx, iIdx };
+    function openDialog(listKey, gIdx, iIdx) {
+      editTarget = { listKey, gIdx, iIdx };
       const isNew = iIdx === null;
-      const item = isNew ? { keys: [["Space", ""]], action: "", desc: "", modes: ["Normal"], pinned: false } : data.groups[gIdx].items[iIdx];
+      const item = isNew ? { keys: [["Space", ""]], action: "", desc: "", modes: ["Normal"] } : data[listKey][gIdx].items[iIdx];
       document.getElementById("dialog-title").textContent = isNew ? "Hotkey hinzufügen" : "Hotkey bearbeiten";
       document.getElementById("f-keys").value = keysToInput(item.keys);
       document.getElementById("f-action").value = item.action;
       document.getElementById("f-desc").value = item.desc;
       document.getElementById("f-modes").value = (item.modes || ["Normal"]).join(", ");
-      document.getElementById("f-pinned").checked = Boolean(item.pinned);
       elDialog.showModal();
     }
 
@@ -620,6 +738,13 @@
       copy.meta.updated = new Date().toISOString().slice(0, 10);
       return "// Generiert aus hotkeys.html – als nvim/hotkeys-data.js speichern\nwindow.HOTKEY_CHEATSHEET = " + JSON.stringify(copy, null, 2) + ";\n";
     }
+
+    document.querySelector(".tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-tab]");
+      if (!btn) return;
+      state.tab = btn.dataset.tab;
+      render();
+    });
 
     elSearch.addEventListener("input", (e) => { state.query = e.target.value.trim(); render(); });
     elCat.addEventListener("change", (e) => { state.category = e.target.value; render(); });
@@ -635,11 +760,11 @@
 
     elGrid.addEventListener("click", (e) => {
       const ed = e.target.closest("[data-edit]");
-      if (ed) { const [g, i] = ed.dataset.edit.split(":").map(Number); return openDialog(g, i); }
+      if (ed) { const [lk, g, i] = ed.dataset.edit.split(":"); return openDialog(lk, Number(g), Number(i)); }
       const dl = e.target.closest("[data-del]");
-      if (dl) { const [g, i] = dl.dataset.del.split(":").map(Number); data.groups[g].items.splice(i, 1); persist(); render(); return toast("Gelöscht"); }
+      if (dl) { const [lk, g, i] = dl.dataset.del.split(":"); data[lk][Number(g)].items.splice(Number(i), 1); persist(); render(); return toast("Gelöscht"); }
       const ad = e.target.closest("[data-add]");
-      if (ad) openDialog(Number(ad.dataset.add), null);
+      if (ad) { const [lk, g] = ad.dataset.add.split(":"); openDialog(lk, Number(g), null); }
     });
 
     document.getElementById("item-form").addEventListener("submit", (e) => {
@@ -649,15 +774,13 @@
         action: document.getElementById("f-action").value.trim(),
         desc: document.getElementById("f-desc").value.trim(),
         modes: document.getElementById("f-modes").value.split(",").map((s) => s.trim()).filter(Boolean),
-        pinned: document.getElementById("f-pinned").checked,
       };
-      if (editTarget.iIdx === null) data.groups[editTarget.gIdx].items.push(item);
-      else data.groups[editTarget.gIdx].items[editTarget.iIdx] = item;
+      if (editTarget.iIdx === null) data[editTarget.listKey][editTarget.gIdx].items.push(item);
+      else data[editTarget.listKey][editTarget.gIdx].items[editTarget.iIdx] = item;
       persist(); elDialog.close(); render(); toast("Gespeichert");
     });
 
     document.getElementById("btn-cancel-dialog").addEventListener("click", () => elDialog.close());
-    document.getElementById("btn-pinned").addEventListener("click", (e) => { state.pinnedOnly = !state.pinnedOnly; e.currentTarget.classList.toggle("active", state.pinnedOnly); render(); });
     document.getElementById("btn-ultra").addEventListener("click", (e) => { const on = document.body.classList.toggle("ultra"); e.currentTarget.classList.toggle("active", on); });
     document.getElementById("btn-theme").addEventListener("click", () => document.body.classList.toggle("light"));
     document.getElementById("btn-edit").addEventListener("click", (e) => { state.editing = !state.editing; document.body.classList.toggle("editing", state.editing); e.currentTarget.classList.toggle("active", state.editing); render(); });

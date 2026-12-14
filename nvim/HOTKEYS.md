@@ -14,7 +14,7 @@
 | **Einfügen vor / nach Cursor** | `i` / `a` | Wechselt in den Insert-Mode zum Tippen |
 | **Am Zeilenanfang / Zeilenende tippen** | `I` / `A` | Springt an Zeilenanfang bzw. Zeilenende und startet Insert-Mode |
 | **Neue Zeile darunter / darüber** | `o` / `O` | Legt neue Zeile an und startet direkt im Insert-Mode |
-| **Markieren (Visual Mode)** | `v` / `V` / `<C-v>` | Zeichenweise (`v`), ganze Zeilen (`V`) oder Block-Auswahl (`Ctrl+v`) |
+| **Markieren (Visual Mode)** | `v` / `V` / `<C-q>` | Zeichenweise (`v`), ganze Zeilen (`V`) oder Block-Auswahl (`Strg+q`, da `Strg+v` in Windows Terminal einfügt) |
 
 ### Dateien speichern, öffnen & beenden
 *(Hinweis: **Autosave** ist standardmäßig aktiv und speichert beim Verlassen des Insert-Modes, Buffer-Wechsel oder Fokusverlust automatisch. Mit `<Leader>ua` umschaltbar.)*

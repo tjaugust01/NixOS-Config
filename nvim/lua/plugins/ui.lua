@@ -101,8 +101,11 @@ return {
     event = "VeryLazy",
     dependencies = { "nvim-tree/nvim-web-devicons" },
     keys = {
+      { "<S-Tab>", "<cmd>BufferLineCycleNext<CR>", desc = "Next tab/buffer (Shift+Tab)" },
       { "<S-h>", "<cmd>BufferLineCyclePrev<CR>", desc = "Previous tab/buffer" },
       { "<S-l>", "<cmd>BufferLineCycleNext<CR>", desc = "Next tab/buffer" },
+      { "<S-Left>", "<cmd>BufferLineCyclePrev<CR>", desc = "Previous tab/buffer" },
+      { "<S-Right>", "<cmd>BufferLineCycleNext<CR>", desc = "Next tab/buffer" },
       { "<Leader>bp", "<cmd>BufferLineTogglePin<CR>", desc = "Pin/unpin tab" },
       { "<Leader>bo", "<cmd>BufferLineCloseOthers<CR>", desc = "Close other tabs" },
       { "<Leader>bl", "<cmd>BufferLineCloseRight<CR>", desc = "Close tabs to the right" },
@@ -116,6 +119,12 @@ return {
         show_buffer_close_icons = true,
         show_close_icon = false,
         separator_style = "thin",
+        name_formatter = function(buf)
+          if buf.bufnr and vim.api.nvim_buf_is_valid(buf.bufnr) and vim.b[buf.bufnr].is_antigravity then
+            return "󰚩 Antigravity"
+          end
+          return buf.name
+        end,
         offsets = {
           {
             filetype = "neo-tree",
