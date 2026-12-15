@@ -17,11 +17,31 @@ let
     fi
 
     tmux_bin="${pkgs.tmux}/bin/tmux"
+    grep_bin="${pkgs.gnugrep}/bin/grep"
+    user_shell="''${SHELL:-bash}"
+
+    editor_cmd="nvim"
+    term_cmd=""
+    if [ -f "$target_dir/.envrc" ]; then
+      # direnv (via modules/tools.nix) lädt die Projektumgebung automatisch in beiden Fenstern
+      :
+    elif [ -f "$target_dir/flake.nix" ] && "$grep_bin" -qE '(^|[^[:alnum:]_])(devShells?|mkShell)([^[:alnum:]_]|$)' "$target_dir/flake.nix"; then
+      editor_cmd="nix develop --command nvim"
+      term_cmd="nix develop --command \"$user_shell\""
+    elif [ -f "$target_dir/shell.nix" ]; then
+      editor_cmd="nix-shell --run nvim"
+      term_cmd="nix-shell --run \"$user_shell\""
+    fi
 
     if ! "$tmux_bin" has-session -t "=$session" 2>/dev/null; then
       editor_pane="$("$tmux_bin" new-session -d -P -F '#{pane_id}' -s "$session" -c "$target_dir" -n "nvim")"
-      "$tmux_bin" send-keys -t "$editor_pane" "nvim" C-m
-      "$tmux_bin" new-window -d -t "=$session:" -c "$target_dir" -n "term"
+      "$tmux_bin" send-keys -l -t "$editor_pane" "$editor_cmd"
+      "$tmux_bin" send-keys -t "$editor_pane" C-m
+      term_pane="$("$tmux_bin" new-window -d -P -F '#{pane_id}' -t "=$session:" -c "$target_dir" -n "term")"
+      if [ -n "$term_cmd" ]; then
+        "$tmux_bin" send-keys -l -t "$term_pane" "$term_cmd"
+        "$tmux_bin" send-keys -t "$term_pane" C-m
+      fi
     fi
 
     if [ -n "''${TMUX:-}" ]; then
